@@ -29,9 +29,11 @@ for (const match of html.matchAll(/(?:src|href)=[\"']([^\"']+)[\"']/gi)) {
 }
 for (const source of css) {
   for (const match of source.matchAll(/url\(\s*[\"']?([^\"')]+)[\"']?\s*\)/gi)) {
-    const value = match[1].trim();
+    const rawValue = match[1].trim();
+    let value = rawValue;
+    try { value = decodeURIComponent(rawValue); } catch {}
     if (!value || /^(?:[a-z]+:|\/|#)/i.test(value) || value.startsWith("data:")) continue;
-    references.add(decodeURIComponent(value.split(/[?#]/, 1)[0]));
+    references.add(value.split(/[?#]/, 1)[0]);
   }
 }
 for (const reference of references) {
